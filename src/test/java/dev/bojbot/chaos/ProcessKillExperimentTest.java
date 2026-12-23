@@ -44,7 +44,12 @@ class ProcessKillExperimentTest {
     static final int MEMBERS = 4;
     static final int SEND_DELAY_MS = 300;
     static final Duration SOLVE_EVERY = Duration.ofMillis(250);
-    static final Duration DRAIN_TIMEOUT = Duration.ofSeconds(180);
+    /**
+     * 풀이 수 상한. 시간으로만 만들면 재시작이 느린 머신(CI)에서 풀이가 훨씬 많이 쌓여서,
+     * 가짜 슬랙 처리량(초당 약 3건) 때문에 제한 시간 안에 다 못 보낸다. 그건 유실이 아니라 대기열이다.
+     */
+    static final int MAX_SOLVES = 300;
+    static final Duration DRAIN_TIMEOUT = Duration.ofSeconds(300);
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
 
@@ -134,7 +139,7 @@ class ProcessKillExperimentTest {
             Random solveRandom = new Random(SEED + 1);
             Thread generator = Thread.ofPlatform().start(() -> {
                 int problem = 1000;
-                while (generating.get()) {
+                while (generating.get() && problem < 1000 + MAX_SOLVES) {
                     fake.solve("chaos" + solveRandom.nextInt(MEMBERS), problem++);
                     try {
                         Thread.sleep(SOLVE_EVERY.toMillis());
