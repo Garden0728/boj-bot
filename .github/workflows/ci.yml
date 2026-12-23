@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 테스트 + 실험 (Testcontainers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      # 진짜 MariaDB, Redis를 Testcontainers로 띄운다. ubuntu 러너에는 Docker가 있다.
+      - name: test
+        run: ./gradlew test --console=plain
+      - name: 실험 결과 요약
+        if: always()
+        run: |
+          {
+            echo '## 실험 결과'
+            for f in build/experiments/*.txt; do
+              echo "### $(basename "$f")"
+              echo '```'
+              cat "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            build/experiments/
+            build/reports/tests/test/
+
+  chaos:
+    name: 진짜 프로세스 kill -9 장애 테스트
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      # 서버 jar를 별도 프로세스로 띄우고 20번 SIGKILL. 유실 0, 중복 0이 아니면 실패한다.
+      - name: chaosTest
+        run: ./gradlew chaosTest --console=plain
+      - name: 결과 요약
+        if: always()
+        run: |
+          {
+            echo '## kill -9 장애 테스트'
+            echo '```'
+            cat build/experiments/process-kill.txt 2>/dev/null || echo '결과 없음'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-results
+          path: |
+            build/experiments/process-kill.txt
+            build/experiments/chaos-logs/

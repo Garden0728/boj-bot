@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'dev.bojbot'
+version = '0.0.1-SNAPSHOT'
+description = 'boj-bot'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-mariadb'
+    testImplementation 'org.wiremock:wiremock-standalone:3.13.1'
+}
+
+tasks.named('test') {
+    useJUnitPlatform {
+        excludeTags 'chaos'
+    }
+}
+
+// 진짜 서버 프로세스를 띄우고 kill -9로 죽였다 살리는 장애 테스트. 몇 분 걸려서 기본 test와 나눈다.
+// 실행: ./gradlew chaosTest   (죽이는 횟수 바꾸기: -Pchaos.kills=10)
+def bootJarFile = tasks.named('bootJar').flatMap { it.archiveFile }
+tasks.register('chaosTest', Test) {
+    description = '진짜 서버 프로세스를 kill -9로 죽이는 장애 테스트'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'chaos'
+    }
+    dependsOn tasks.named('bootJar')
+    shouldRunAfter tasks.named('test')
+    jvmArgumentProviders.add({ ["-Dbojbot.jar=${bootJarFile.get().asFile.absolutePath}".toString(),
+                                "-Dchaos.kills=${project.findProperty('chaos.kills') ?: '20'}".toString()] } as CommandLineArgumentProvider)
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+    }
+}

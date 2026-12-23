@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: boj-bot
+  config:
+    # 레포 루트의 .env(KEY=VALUE)를 읽는다. 없으면 건너뛴다. .env는 git에 올리지 않는다.
+    import: optional:file:.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    hikari:
+      connection-timeout: 3000
+  data:
+    redis:
+      timeout: 1s
+  jpa:
+    open-in-view: false
+    database-platform: org.hibernate.dialect.MariaDBDialect
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+solvedac:
+  base-url: ${SOLVEDAC_BASE_URL:https://solved.ac}
+  client-id: ${SOLVEDAC_CLIENT_ID:}
+  client-secret: ${SOLVEDAC_CLIENT_SECRET:}
+  connect-timeout: 2s
+  read-timeout: 3s
+  oauth:
+    # 개발자 콘솔에 등록한 콜백 주소와 정확히 같아야 한다. 예: http://localhost:8080/oauth/solvedac/callback
+    redirect-uri: ${SOLVEDAC_REDIRECT_URI:}
+    scope: profile offline.access
+    # 토큰 암호화 키(base64 32바이트). 만들기: openssl rand -base64 32
+    token-key: ${TOKEN_ENCRYPTION_KEY:}
+
+collector:
+  mode: ${COLLECTOR_MODE:priority}
+  feed-limit: 500
+  max-pages: 5
+  hot-interval: 10s
+  cold-interval: 40s
+  hot-window: 30m
+  retry-delay: 10s
+
+slack:
+  bot-token: ${SLACK_BOT_TOKEN:}
+  channel-id: ${SLACK_CHANNEL_ID:}
+  timeout: 3s

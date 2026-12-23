@@ -1,0 +1,22 @@
+# 데모 모드: 가짜 solved.ac(이 서버 안), 가짜 사용자, 가짜 슬랙.
+# 실행: ./gradlew bootRun --args='--spring.profiles.active=local,demo'
+solvedac:
+  base-url: http://localhost:${server.port:8080}/fake-solvedac
+  client-id: demo
+  client-secret: demo
+
+demo:
+  users: 50
+  solves-per-user-per-hour: 12
+
+spring:
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: false
+
+logging:
+  level:
+    org.hibernate.SQL: INFO
+    dev.bojbot: INFO

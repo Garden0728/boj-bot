@@ -1,0 +1,10 @@
+python3 -I scripts/slack_check.py 5   (2026-12-22 19:13 KST)
+토큰 형식: xoxb
+채널 ID 형식: C...
+auth.test: ok | 봇 이름: bojbot | 권한: chat:write,channels:history
+1회차: 보낸 뒤 기록에서 꼬리표 발견까지 260ms
+2회차: 보낸 뒤 기록에서 꼬리표 발견까지 270ms
+3회차: 보낸 뒤 기록에서 꼬리표 발견까지 259ms
+4회차: 보낸 뒤 기록에서 꼬리표 발견까지 270ms
+5회차: 보낸 뒤 기록에서 꼬리표 발견까지 270ms
+요약: 5/5회 발견, 최소 259ms, 최대 270ms

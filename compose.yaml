@@ -1,0 +1,13 @@
+# 로컬 개발과 데모용. 이 컴퓨터에 이미 떠 있는 MariaDB(3306), Redis(6379)와 안 겹치게 13306, 16379를 쓴다. bootRun 하면 Spring Boot가 알아서 띄운다(spring-boot-docker-compose).
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: boj_bot
+    ports:
+      - "13306:3306"
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "16379:6379"
