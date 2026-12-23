@@ -1,9 +1,12 @@
 name: ci
 
 on:
+  # 문서만 바뀐 커밋은 건너뛴다(무료 실행 시간 절약). 코드가 바뀌면 항상 돈다.
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'web/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'web/**']
   workflow_dispatch:
 
 concurrency:
